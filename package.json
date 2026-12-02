@@ -1,0 +1,22 @@
+{
+  "name": "tailor",
+  "description": "A patcher for Electron apps on macOS",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "app": "scripts/build-app.sh",
+    "icon": "mkdir -p build && swiftc -O scripts/make-icon.swift mac/Mark.swift -o build/make-icon && build/make-icon && rm build/make-icon",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

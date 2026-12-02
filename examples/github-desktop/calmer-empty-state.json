@@ -1,0 +1,11 @@
+{
+  "title": "Calmer empty state",
+  "description": "Replaces the \"friendly suggestions\" blurb with a short line when there's nothing to commit.",
+  "edits": [
+    {
+      "file": "renderer.js",
+      "find": "\"There are no uncommitted changes in this repository. Here are some friendly suggestions for what to do next.\"",
+      "replace": "\"Working tree is clean.\""
+    }
+  ]
+}

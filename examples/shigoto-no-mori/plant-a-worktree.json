@@ -1,0 +1,11 @@
+{
+  "title": "Plant a worktree",
+  "description": "Changes the \"New worktree\" button to \"Plant a worktree\".",
+  "edits": [
+    {
+      "file": ".vite/renderer/main_window/assets/index-*.js",
+      "find": "`Creating worktree…`:`New worktree`]",
+      "replace": "`Planting worktree…`:`Plant a worktree`]"
+    }
+  ]
+}

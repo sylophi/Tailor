@@ -1,0 +1,11 @@
+{
+  "title": "Ready to ship",
+  "description": "Changes the \"Ready to merge\" badge on a pull request to \"Ready to ship\".",
+  "edits": [
+    {
+      "file": ".vite/renderer/main_window/assets/worktreeTitle-*.js",
+      "find": "label:`Ready to merge`",
+      "replace": "label:`Ready to ship`"
+    }
+  ]
+}

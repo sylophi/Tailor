@@ -1,0 +1,4 @@
+node_modules/
+build/
+signing.env
+.DS_Store

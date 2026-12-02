@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Tailor reads app bundles and running apps with macOS tools, and the app is Swift.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+      - run: bun test
+      # Signed ad hoc, since CI has no signing.env.
+      - run: bun run app
+      # The compiled CLI runs on its own, without node_modules.
+      - run: TAILOR_HOME="$RUNNER_TEMP/tailor" build/Tailor.app/Contents/Helpers/tailor status

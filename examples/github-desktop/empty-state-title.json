@@ -1,0 +1,11 @@
+{
+  "title": "Empty state title",
+  "description": "Renames the \"No local changes\" heading to \"All caught up\".",
+  "edits": [
+    {
+      "file": "renderer.js",
+      "find": "\"h1\",null,\"No local changes\"",
+      "replace": "\"h1\",null,\"All caught up\""
+    }
+  ]
+}
