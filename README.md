@@ -18,7 +18,7 @@ To uninstall, remove your apps from Tailor first, which puts their files back. T
 
 ## Using Tailor
 
-Tailor lives in the menu bar, and its window lists your apps and their patches. It works with Claude Code or Codex, in Terminal, Ghostty, iTerm or cmux. Pick yours from the menu at the top of the window.
+Tailor lives in the menu bar, and its window lists your apps and their patches. It works with Claude Code, Codex or Antigravity, in Terminal, Ghostty, iTerm or cmux. Pick yours from the menu at the top of the window.
 
 - **Add an app** from the Electron apps in your Applications folders, or any other one.
 - **Describe a change** to an app and ask your agent for it, or **Fix with** your agent when an update breaks a patch.

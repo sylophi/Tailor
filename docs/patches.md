@@ -4,7 +4,7 @@ A patch is a JSON file of changes to one app. Your agent usually writes it, but 
 
 ## How your agent writes them
 
-Tailor works with Claude Code and Codex, in Terminal, Ghostty, iTerm or cmux, whichever you have. Pick them from the menu at the top of the window. Asking opens a new terminal window running the agent in Tailor's folder (`~/.tailor`), with:
+Tailor works with Claude Code, Codex and Antigravity, in Terminal, Ghostty, iTerm or cmux, whichever you have. Pick them from the menu at the top of the window. Asking opens a new terminal window running the agent in Tailor's folder (`~/.tailor`), with:
 
 - `AGENTS.md` (and a `CLAUDE.md` that includes it): how patches work and how to check them. Tailor writes them each time it starts, so they match the version you run.
 - `apps/<app>/code/`: a fresh copy of the app's code to search.
