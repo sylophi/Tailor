@@ -10,7 +10,12 @@ import type { AppView } from "./watcher";
 // The person's own coding agent, opened in their own terminal in Tailor's folder, where
 // AGENTS.md tells it how patches work and `apps/<app>/code` holds the app's code to read.
 
-const AGENTS = { claude: "Claude Code", codex: "Codex" };
+// Each agent's command, which the prompt follows.
+const AGENTS = {
+  claude: { label: "Claude Code", command: "claude" },
+  codex: { label: "Codex", command: "codex" },
+  agy: { label: "Antigravity", command: "agy -i" },
+};
 const TERMINALS = {
   terminal: { label: "Terminal", app: "/System/Applications/Utilities/Terminal.app" },
   ghostty: { label: "Ghostty", app: "Ghostty.app" },
@@ -25,7 +30,7 @@ export type AgentChoices = { agents: Choice<AgentId>[]; terminals: (Choice<Termi
 
 export async function agentChoices(): Promise<AgentChoices> {
   const PATH = await (loginPath ??= readLoginPath());
-  const agents = (Object.keys(AGENTS) as AgentId[]).filter((id) => Bun.which(id, { PATH })).map((id) => ({ id, label: AGENTS[id] }));
+  const agents = (Object.keys(AGENTS) as AgentId[]).filter((id) => Bun.which(id, { PATH })).map((id) => ({ id, label: AGENTS[id].label }));
   const terminals = (Object.keys(TERMINALS) as TerminalId[]).flatMap((id) => {
     const path = [TERMINALS[id].app, ...applicationDirs.map((dir) => join(dir, TERMINALS[id].app))].find(existsSync);
     return path ? [{ id, label: TERMINALS[id].label, path }] : [];
@@ -55,12 +60,12 @@ async function readLoginPath() {
 
 export async function askAgent(app: AppView, prompt: string) {
   const choices = await agentChoices();
-  if (!choices.agent) throw new Error("Install Claude Code or Codex to ask an agent");
+  if (!choices.agent) throw new Error("Install Claude Code, Codex or Antigravity to ask an agent");
   const code = join(appDir(app.id), "code");
   await rm(code, { recursive: true, force: true });
   await extract(openSource(app.path), code);
-  openInTerminal(choices.terminal, `${choices.agent} ${quote(prompt)}`);
-  return { message: `Opened ${AGENTS[choices.agent]} in ${TERMINALS[choices.terminal].label}` };
+  openInTerminal(choices.terminal, `${AGENTS[choices.agent].command} ${quote(prompt)}`);
+  return { message: `Opened ${AGENTS[choices.agent].label} in ${TERMINALS[choices.terminal].label}` };
 }
 
 export const changePrompt = (app: AppView, request: string) => `Write a Tailor patch for ${app.bundle?.name} (apps/${app.id}): ${request}`;

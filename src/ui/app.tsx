@@ -179,7 +179,7 @@ function AgentMenu({ choices, onChange }: { choices: AgentChoices; onChange(choi
           ))}
         </>
       ) : (
-        <p className="menu-note">Install Claude Code or Codex to write and fix patches by describing them.</p>
+        <p className="menu-note">Install Claude Code, Codex or Antigravity to write and fix patches by describing them.</p>
       )}
     </Menu>
   );
