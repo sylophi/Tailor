@@ -15,6 +15,7 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
   WKScriptMessageHandlerWithReply, UNUserNotificationCenterDelegate, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
 {
   static func main() {
+    if leaveTranslocation() { exit(0) }
     let app = NSApplication.shared
     let tailor = Tailor()
     app.delegate = tailor
@@ -387,6 +388,26 @@ func statusImage(attention: Bool) -> NSImage {
   }
   image.isTemplate = true
   return image
+}
+
+// macOS runs a quarantined app that wasn't moved with Finder (but by `mv`, say) from a read-only
+// copy at a random path (App Translocation), where Sparkle won't update it. This clears the
+// quarantine where Tailor really is and opens it from there instead.
+func leaveTranslocation() -> Bool {
+  typealias OriginalPath = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
+  guard Bundle.main.bundlePath.contains("/AppTranslocation/"),
+    let symbol = dlsym(dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY),
+      "SecTranslocateCreateOriginalPathForURL"),
+    let original = unsafeBitCast(symbol, to: OriginalPath.self)(Bundle.main.bundleURL as CFURL, nil)?
+      .takeRetainedValue() as URL?
+  else { return false }
+  // The bundle's own quarantine is what translocates it, so it goes last: if that fails, Tailor
+  // stays where it is rather than reopening into the same place.
+  for file in FileManager.default.subpaths(atPath: original.path) ?? [] {
+    removexattr(original.appending(path: file).path, "com.apple.quarantine", XATTR_NOFOLLOW)
+  }
+  guard removexattr(original.path, "com.apple.quarantine", 0) == 0 else { return false }
+  return (try? reopenAfterExit([original.path])) != nil
 }
 
 // Opens Tailor again once this process has exited, with these arguments to `open`.
