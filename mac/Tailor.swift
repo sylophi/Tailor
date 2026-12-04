@@ -38,12 +38,13 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
   private lazy var openAtLogin = item("Open at Login", #selector(toggleOpenAtLogin))
   // A release build updates itself from the appcast its Info.plist names, which each GitHub
   // release publishes. Sparkle downloads an update in the background and installs it when Tailor
-  // quits, or right away with Restart to Update.
+  // quits, or right away with Restart to Update. With Automatically Install Updates off, it asks first.
   private let updatesItself = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
   private lazy var updater = SPUStandardUpdaterController(startingUpdater: updatesItself, updaterDelegate: self, userDriverDelegate: self)
   private lazy var checkForUpdates = NSMenuItem(
     title: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
   private lazy var restartToUpdate = item("Restart to Update", #selector(restartForUpdate))
+  private lazy var autoUpdate = item("Automatically Install Updates", #selector(toggleAutoUpdate))
   // Installs the downloaded update and reopens Tailor, while one waits for Tailor to quit.
   private var installUpdate: (() -> Void)?
 
@@ -270,6 +271,7 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     checkForUpdates.target = updater
     menu.addItem(restartToUpdate)
     menu.addItem(checkForUpdates)
+    menu.addItem(autoUpdate)
     menu.addItem(.separator())
     menu.addItem(withTitle: "Quit Tailor", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     statusItem.menu = menu
@@ -279,6 +281,8 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     openAtLogin.state = SMAppService.mainApp.status == .enabled ? .on : .off
     restartToUpdate.isHidden = installUpdate == nil
     checkForUpdates.isHidden = !updatesItself || installUpdate != nil
+    autoUpdate.isHidden = !updatesItself
+    autoUpdate.state = updater.updater.automaticallyDownloadsUpdates ? .on : .off
   }
 
   private func show(summary text: String?) {
@@ -320,6 +324,10 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 
   // A menu bar app: an alert from a scheduled check doesn't take focus from what's in front.
   var supportsGentleScheduledUpdateReminders: Bool { true }
+
+  @objc private func toggleAutoUpdate() {
+    updater.updater.automaticallyDownloadsUpdates.toggle()
+  }
 
   @objc private func toggleOpenAtLogin() {
     do {
