@@ -3,7 +3,7 @@ import { appendFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRunning, runningPid, trash } from "./mac";
+import { isRunning, restartApp, runningPid, trash } from "./mac";
 import { replacements, sync, type PatchStatus } from "./patches";
 import { openSource, validatesAsarIntegrity, WriteRefused } from "./sources";
 import { appDir, appIds, home, loadApp, loadState, readBundle, readJson, readPlist, saveState, writeJson, type App, type Bundle, type Patch } from "./store";
@@ -11,6 +11,7 @@ import { appDir, appIds, home, loadApp, loadState, readBundle, readJson, readPli
 export type AppView = {
   id: string;
   path: string;
+  restartAfterUpdate?: boolean;
   bundle?: Bundle;
   error?: string;
   // macOS keeps Tailor out until it's allowed under App Management.
@@ -74,7 +75,7 @@ export class Watcher {
   private unreadable(id: string, error: string) {
     const last = this.views.get(id);
     if (last?.error === error) return;
-    this.views.set(id, { id, path: last?.path ?? "", bundle: last?.bundle, patches: [], error });
+    this.views.set(id, { id, path: last?.path ?? "", restartAfterUpdate: last?.restartAfterUpdate, bundle: last?.bundle, patches: [], error });
     this.fingerprints.delete(id);
     this.events.changed?.();
   }
@@ -127,7 +128,7 @@ export class Watcher {
   // `fingerprint` is the app as it was before looking, so a change made meanwhile, like an
   // update installing, brings Tailor back.
   private async refresh(app: App, fingerprint: string, quiet = false) {
-    const view: AppView = { id: app.id, path: app.path, patches: [] };
+    const view: AppView = { id: app.id, path: app.path, restartAfterUpdate: app.restartAfterUpdate, patches: [] };
     try {
       const bundle = (view.bundle = readBundle(app.path));
       const pid = runningPid(app.path);
@@ -169,6 +170,14 @@ export class Watcher {
 
       const notice = (detail: string) => (quiet ? undefined : { name: bundle.name, detail });
       if (result.applied.length) this.record(app.id, `Applied ${titles(result.applied)}`);
+      // The launch that ended the wait after an update runs without the patches, so it restarts into them.
+      if (app.restartAfterUpdate && updated && view.restart) {
+        view.restart = false;
+        restartApp(app.path).then(
+          () => this.record(app.id, `Restarted ${bundle.name} to load its changes`),
+          (e) => this.record(app.id, `Couldn’t restart ${bundle.name}: ${(e as Error).message}`),
+        );
+      }
       if (reverted.length) this.record(app.id, `Turned off ${titles(reverted)}`);
       const conflicts = view.patches.filter((p) => p.state === "conflict").map((p) => p.id);
       this.once(`${app.id}:installed`, `${bundle.version}:${conflicts}`, conflicts.length > 0, () =>

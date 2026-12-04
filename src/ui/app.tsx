@@ -283,6 +283,10 @@ function AppCard({ app, appManagement }: { app: AppView; appManagement?: Permiss
           {inApp && <MenuItem onSelect={importInto}>Import Patch…</MenuItem>}
           <MenuItem onSelect={() => run(() => call(`/api/apps/${app.id}/reveal`, {}))}>Show Patches in Finder</MenuItem>
           <hr />
+          <MenuItem checked={!!app.restartAfterUpdate} onSelect={() => run(() => call(`/api/apps/${app.id}`, { restartAfterUpdate: !app.restartAfterUpdate }))}>
+            Restart After Updates
+          </MenuItem>
+          <hr />
           <MenuItem danger onSelect={remove}>
             Remove from Tailor…
           </MenuItem>
