@@ -8,7 +8,7 @@ Every few seconds Tailor looks for changes to the patches and to the app's files
 - Notifies you when a patch no longer applies.
 - Checks an update Squirrel has downloaded but not yet installed (`~/Library/Caches/<bundle id>.ShipIt/ShipItState.plist`) and notifies you if a patch won't apply to it.
 
-After an update, Tailor waits until the new version has been opened once before patching it. Gatekeeper refuses to open a modified bundle the first time it sees it ("is damaged and can't be opened"), but doesn't check it again on later launches. So patches come back from the second launch after an update. For the same reason, open an app at least once before adding it.
+After an update, Tailor waits until the new version has been opened once before patching it. Gatekeeper refuses to open a modified bundle the first time it sees it ("is damaged and can't be opened"), but doesn't check it again on later launches. So Tailor patches the app while that first launch runs, and the patches load from the next one. Turn on **Restart After Updates** in the app's menu in Tailor's window to have Tailor restart it for you. For the same reason, open an app at least once before adding it.
 
 ## Not supported yet
 

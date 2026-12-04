@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { appIcon, discoverApps, imagePng, restartApp, trash } from "./mac";
 import { original } from "./patches";
 import { exportPatch, importPatch, readShared } from "./share";
-import { addApp, loadApp, loadSettings, patchesDir, run, saveSettings, setEnabled } from "./store";
+import { addApp, loadApp, loadSettings, patchesDir, run, saveSettings, setEnabled, setRestartAfterUpdate } from "./store";
 import ui from "./ui/index.html";
 import type { AppView, Watcher } from "./watcher";
 
@@ -60,7 +60,14 @@ export function serve(watcher: Watcher, port: number) {
           await watcher.refreshNow((await addApp(path)).id);
         }),
       },
-      "/api/apps/:app": { DELETE: api((req) => watcher.remove(req.params.app)) },
+      "/api/apps/:app": {
+        POST: api(async (req) => {
+          const { restartAfterUpdate } = (await req.json()) as { restartAfterUpdate: boolean };
+          await setRestartAfterUpdate(req.params.app, restartAfterUpdate);
+          await watcher.refreshNow(req.params.app);
+        }),
+        DELETE: api((req) => watcher.remove(req.params.app)),
+      },
       "/api/apps/:app/restart": { POST: api(async (req) => void (await restartApp(view(req.params.app).path))) },
       "/api/apps/:app/reveal": { POST: api(async (req) => void run(["open", patchesDir(req.params.app)])) },
       "/api/apps/:app/ask": {

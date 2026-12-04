@@ -11,7 +11,8 @@ const settingsFile = join(home, "settings.json");
 export type Edit = { file: string; find: string; replace: string };
 // `files` swaps whole files in the bundle (paths from the .app) for files beside the patch.
 export type Patch = { id: string; title: string; description?: string; enabled: boolean; edits: Edit[]; files?: Record<string, string> };
-export type App = { id: string; path: string; patches: Patch[] };
+// `restartAfterUpdate` restarts the app into its patches once it has launched after an update.
+export type App = { id: string; path: string; restartAfterUpdate?: boolean; patches: Patch[] };
 export type Bundle = { name: string; version: string; build: string; bundleId: string; icon?: string };
 
 export const appDir = (appId: string) => join(appsDir, appId);
@@ -26,7 +27,7 @@ export async function appIds() {
 }
 
 export async function loadApp(id: string): Promise<App> {
-  const { path } = await readJson(join(appDir(id), "app.json"));
+  const { path, restartAfterUpdate } = await readJson(join(appDir(id), "app.json"));
   const dir = patchesDir(id);
   const files = existsSync(dir) ? (await readdir(dir)).filter((f) => f.endsWith(".json")).sort() : [];
   const patches = await Promise.all(
@@ -38,7 +39,7 @@ export async function loadApp(id: string): Promise<App> {
       return { ...raw, id: basename(f, ".json"), enabled: raw.enabled ?? true, edits: raw.edits ?? [], files } as Patch;
     }),
   );
-  return { id, path, patches };
+  return { id, path, restartAfterUpdate, patches };
 }
 
 // A relative path that doesn't climb out of the folder it's relative to.
@@ -67,6 +68,11 @@ export async function setEnabled(appId: string, patchId: string, enabled: boolea
   await writeJson(file, { ...(await readJson(file)), enabled });
 }
 
+export async function setRestartAfterUpdate(appId: string, restartAfterUpdate: boolean) {
+  const file = join(appDir(appId), "app.json");
+  await writeJson(file, { ...(await readJson(file)), restartAfterUpdate });
+}
+
 export async function addApp(path: string) {
   const bundle = readBundle(path);
   openSource(path);
@@ -76,7 +82,9 @@ export async function addApp(path: string) {
   let id = name;
   for (let n = 2; existsSync(appDir(id)) && (await readJson(join(appDir(id), "app.json"), {})).path !== path; n++) id = `${name}-${n}`;
   await mkdir(patchesDir(id), { recursive: true });
-  await writeJson(join(appDir(id), "app.json"), { path });
+  // Adding an app again keeps its settings.
+  const file = join(appDir(id), "app.json");
+  await writeJson(file, { ...(await readJson(file, {})), path });
   return { id, dir: appDir(id), bundle };
 }
 
