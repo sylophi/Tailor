@@ -38,7 +38,7 @@ final class Tailor: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
   private lazy var openAtLogin = item("Open at Login", #selector(toggleOpenAtLogin))
   // A release build updates itself from the appcast its Info.plist names, which each GitHub
   // release publishes. Sparkle downloads an update in the background and installs it when Tailor
-  // quits, or right away with Restart to Update.
+  // quits, or right away with Restart to Update. With Automatically Install Updates off, it asks first.
   private let updatesItself = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
   private lazy var updater = SPUStandardUpdaterController(startingUpdater: updatesItself, updaterDelegate: self, userDriverDelegate: self)
   private lazy var checkForUpdates = NSMenuItem(
